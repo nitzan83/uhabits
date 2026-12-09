@@ -1,0 +1,89 @@
+diff --git a/gradle.properties b/gradle.properties
+index 5139a428..0ba202c2 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -8,4 +8,4 @@ android.nonTransitiveRClass=false
+ android.nonFinalResIds=false
+ org.gradle.configureondemand=true
+ org.gradle.warning.mode=all
+-org.gradle.caching=true
+\ No newline at end of file
++org.gradle.caching=truekotlin.native.enableKlibsCrossCompilation=true
+diff --git a/uhabits-core/build.gradle.kts b/uhabits-core/build.gradle.kts
+index 1fe48e04..c635ddfb 100644
+--- a/uhabits-core/build.gradle.kts
++++ b/uhabits-core/build.gradle.kts
+@@ -27,6 +27,9 @@ kotlin {
+     jvm().withJava()
+     jvmToolchain(17)
+ 
++    iosArm64()
++    iosSimulatorArm64()
++
+     js(IR) {
+         browser {
+             testTask {
+diff --git a/uhabits-core/src/commonTest/kotlin/org/isoron/uhabits/core/ui/widgets/WidgetBehaviorTest.kt b/uhabits-core/src/commonTest/kotlin/org/isoron/uhabits/core/ui/widgets/WidgetBehaviorTest.kt
+index ad44c579..b96958d6 100644
+--- a/uhabits-core/src/commonTest/kotlin/org/isoron/uhabits/core/ui/widgets/WidgetBehaviorTest.kt
++++ b/uhabits-core/src/commonTest/kotlin/org/isoron/uhabits/core/ui/widgets/WidgetBehaviorTest.kt
+@@ -44,7 +44,6 @@ class WidgetBehaviorTest : BaseUnitTest() {
+     private lateinit var today: LocalDate
+ 
+     @BeforeTest
+-    @Throws(Exception::class)
+     override fun setUp() {
+         super.setUp()
+         habit = fixtures.createEmptyHabit()
+diff --git a/uhabits-core/src/iosMain/kotlin/org/isoron/platform/io/IosStubs.kt b/uhabits-core/src/iosMain/kotlin/org/isoron/platform/io/IosStubs.kt
+new file mode 100644
+index 00000000..0803f949
+--- /dev/null
++++ b/uhabits-core/src/iosMain/kotlin/org/isoron/platform/io/IosStubs.kt
+@@ -0,0 +1,14 @@
++package org.isoron.platform.io
++
++actual fun format(format: String, arg: String): String = TODO()
++actual fun format(format: String, arg: Int): String = TODO()
++actual fun format(format: String, arg: Double): String = TODO()
++
++actual class ZipReader actual constructor(bytes: ByteArray) {
++    actual suspend fun entries(): List<ZipEntry> = TODO()
++}
++
++actual class ZipWriter {
++    actual fun addEntry(name: String, content: String) { TODO() }
++    actual suspend fun toBytes(): ByteArray = TODO()
++}
+diff --git a/uhabits-core/src/iosMain/kotlin/org/isoron/platform/time/IosDates.kt b/uhabits-core/src/iosMain/kotlin/org/isoron/platform/time/IosDates.kt
+new file mode 100644
+index 00000000..c5117b16
+--- /dev/null
++++ b/uhabits-core/src/iosMain/kotlin/org/isoron/platform/time/IosDates.kt
+@@ -0,0 +1,4 @@
++package org.isoron.platform.time
++
++actual fun getFirstWeekdayNumberAccordingToLocale(): Int = TODO()
++actual fun computeToday(hourOffset: Int, minuteOffset: Int): LocalDate = TODO()
+diff --git a/uhabits-core/src/iosTest/kotlin/org/isoron/platform/io/IosTestStubs.kt b/uhabits-core/src/iosTest/kotlin/org/isoron/platform/io/IosTestStubs.kt
+new file mode 100644
+index 00000000..3de3f366
+--- /dev/null
++++ b/uhabits-core/src/iosTest/kotlin/org/isoron/platform/io/IosTestStubs.kt
+@@ -0,0 +1,16 @@
++package org.isoron.platform.io
++
++import org.isoron.platform.gui.Canvas
++import org.isoron.platform.time.LocalDateFormatter
++
++actual fun createTestFileOpener(): FileOpener = TODO()
++actual fun createTestDatabaseOpener(): DatabaseOpener = TODO()
++actual suspend fun createTestDatabaseOpenerSuspend(): DatabaseOpener = TODO()
++actual fun createTestCanvas(width: Int, height: Int): Canvas = TODO()
++actual fun createTestDateFormatter(): LocalDateFormatter = TODO()
++actual suspend fun ensureFontsLoaded() {}
++
++actual object TestDatabaseHelper {
++    actual suspend fun createEmptyDatabase(): Database = TODO()
++    actual suspend fun loadMigrationSQL(version: Int): String = TODO()
++}
