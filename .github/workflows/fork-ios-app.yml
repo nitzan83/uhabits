@@ -12,8 +12,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: fork-ios-app-${{ github.ref }}
-  cancel-in-progress: true
+  # One app build at a time across branches. Requesting many macOS arm64
+  # runners at once makes GitHub drop the jobs.
+  group: fork-ios-macos-runners
+  cancel-in-progress: false
 
 jobs:
   simulator-build:
