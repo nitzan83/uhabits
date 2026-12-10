@@ -54,6 +54,13 @@ You may also download and install the APK from the [releases page][releases];
 note, however, that the app will not be updated automatically.  To build this
 app from the source code, see [build instructions][build].
 
+## Documentation
+
+* [Architecture](docs/ARCHITECTURE.md)
+* [Building](docs/BUILD.md)
+* [Testing](docs/TEST.md)
+* [Developer guidelines](docs/GUIDELINES.md)
+
 ## Contributing
 
 Loop is an open source project developed entirely by volunteers. If you would
