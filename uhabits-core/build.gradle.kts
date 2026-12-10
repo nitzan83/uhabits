@@ -17,6 +17,8 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+import org.jetbrains.kotlin.gradle.plugin.mpp.apple.XCFramework
+
 plugins {
     kotlin("multiplatform")
     alias(libs.plugins.ktlint.plugin)
@@ -26,6 +28,22 @@ plugins {
 kotlin {
     jvm().withJava()
     jvmToolchain(17)
+
+    val xcf = XCFramework("LoopCore")
+    iosArm64 {
+        binaries.framework {
+            baseName = "LoopCore"
+            isStatic = true
+            xcf.add(this)
+        }
+    }
+    iosSimulatorArm64 {
+        binaries.framework {
+            baseName = "LoopCore"
+            isStatic = true
+            xcf.add(this)
+        }
+    }
 
     js(IR) {
         browser {
