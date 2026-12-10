@@ -27,18 +27,20 @@ for ref in "${REFS[@]}"; do
   name="${ref#origin/}"
   echo "rebase ${name} onto ${BASE}"
   branch="rebase-test/${name}"
+  wt=$(mktemp -d "/tmp/uhabits-rebase.XXXXXX")
   git branch -D "$branch" >/dev/null 2>&1 || true
-  git checkout -B "$branch" "$ref" >/dev/null
-  if git rebase "$BASE"; then
+  git worktree add -b "$branch" "$wt" "$ref" >/dev/null
+  if git -C "$wt" rebase "$BASE"; then
     echo "OK ${name}"
   else
     echo "CONFLICT ${name}"
-    git rebase --abort || true
+    git -C "$wt" rebase --abort || true
     fail=1
   fi
+  git worktree remove --force "$wt" >/dev/null 2>&1 || rm -rf "$wt"
+  git branch -D "$branch" >/dev/null 2>&1 || true
 done
 
-git checkout - >/dev/null 2>&1 || true
 if [[ "$fail" -ne 0 ]]; then
   echo "one or more up/* branches conflict with ${BASE}"
   exit 1

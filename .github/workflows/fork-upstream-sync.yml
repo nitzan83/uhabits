@@ -1,0 +1,146 @@
+name: fork-upstream-sync
+
+on:
+  schedule:
+    # Monday 06:17 UTC. Runs only once this file is on the default branch.
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Do not push dev, open a PR, or open an issue"
+        type: boolean
+        default: true
+  push:
+    branches:
+      - task/t02-linux-ci
+      - ios
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: fork-upstream-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.ref }}
+
+      - name: Fetch upstream dev
+        run: |
+          set -euo pipefail
+          git remote add upstream https://github.com/iSoron/uhabits.git 2>/dev/null || \
+            git remote set-url upstream https://github.com/iSoron/uhabits.git
+          git fetch upstream dev
+          git fetch origin dev
+
+      - name: Fast-forward mirror check
+        id: ff
+        run: |
+          set -euo pipefail
+          if ! git merge-base --is-ancestor origin/dev upstream/dev; then
+            echo "origin/dev has diverged from upstream/dev; refusing to rewrite it" >&2
+            exit 1
+          fi
+          ahead=$(git rev-list --count origin/dev..upstream/dev)
+          echo "ahead=${ahead}" >> "$GITHUB_OUTPUT"
+          echo "upstream commits not in origin/dev: ${ahead}" | tee -a "$GITHUB_STEP_SUMMARY"
+          event="${{ github.event_name }}"
+          dispatch_dry="${{ inputs.dry_run }}"
+          if [[ "$event" == "workflow_dispatch" ]]; then
+            dry="$dispatch_dry"
+          elif [[ "$event" == "schedule" ]]; then
+            dry=false
+          else
+            dry=true
+          fi
+          echo "dry=${dry}" >> "$GITHUB_OUTPUT"
+          echo "dry_run=${dry}" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [[ "$ahead" != "0" && "$dry" != "true" ]]; then
+            git push origin upstream/dev:dev
+            echo "fast-forwarded origin/dev" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "dev fast-forward is a no-op (or dry-run)" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Merge dev into a sync branch
+        id: merge
+        run: |
+          set -euo pipefail
+          git config user.email "ci@users.noreply.github.com"
+          git config user.name "fork-upstream-sync"
+          date=$(date -u +%Y-%m-%d)
+          git checkout -B "sync/${date}"
+          if git merge --no-edit origin/dev; then
+            echo "conflict=false" >> "$GITHUB_OUTPUT"
+            echo "merge of origin/dev is clean" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "conflict=true" >> "$GITHUB_OUTPUT"
+            git diff --name-only --diff-filter=U | tee conflict-files.txt
+            git merge --abort || true
+          fi
+
+      - uses: actions/setup-java@v4
+        if: steps.merge.outputs.conflict != 'true'
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Linux tests on the sync result
+        if: steps.merge.outputs.conflict != 'true'
+        run: ./gradlew --configure-on-demand :uhabits-core:jvmTest ktlintCheck
+
+      - name: JUnit summary
+        if: steps.merge.outputs.conflict != 'true' && always()
+        run: |
+          set -euo pipefail
+          python3 fork/scripts/junit-summary.py --min 299 --max-skipped 0 \
+            uhabits-core/build/test-results/jvmTest | tee jvm-summary.txt
+          {
+            echo "## sync jvmTest"
+            cat jvm-summary.txt
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Rebase report for up/*
+        if: steps.merge.outputs.conflict != 'true'
+        run: |
+          set +e
+          fork/scripts/rebase-upstreams.sh | tee rebase.txt
+          status=${PIPESTATUS[0]}
+          set -e
+          cat rebase.txt >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$status" -ne 0 ]]; then
+            echo "rebase_conflict=true" >> "$GITHUB_ENV"
+          fi
+          # Return to the sync branch if the rebase helper moved HEAD.
+          git checkout "sync/$(date -u +%Y-%m-%d)" || true
+
+      - name: Fail the run when the merge conflicts
+        if: steps.merge.outputs.conflict == 'true'
+        run: exit 1
+
+      - name: Open PR, or an issue when red
+        if: steps.ff.outputs.dry != 'true'
+        run: |
+          set -euo pipefail
+          date=$(date -u +%Y-%m-%d)
+          if [[ "${{ steps.merge.outputs.conflict }}" == "true" || "${rebase_conflict:-}" == "true" ]]; then
+            gh issue create \
+              --title "Upstream sync ${date} is red" \
+              --body "The weekly sync could not merge or rebase cleanly. See the workflow run."
+            exit 1
+          fi
+          git push origin "HEAD:sync/${date}"
+          gh pr create \
+            --base ios \
+            --head "sync/${date}" \
+            --title "Sync upstream dev ${date}" \
+            --body "Fast-forward mirror and merge upstream dev into ios. AI-assisted sync workflow."
