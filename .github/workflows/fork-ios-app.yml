@@ -59,8 +59,20 @@ jobs:
           grep -E 'LoopCore' ../build.log
           echo "LoopCore linked" >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Unsigned device IPA
+        run: |
+          set -euo pipefail
+          SKIP_XCFRAMEWORK=1 bash fork/scripts/build-ipa.sh
+          echo "unsigned IPA $(stat -c%s uhabits-ios/build/LoopHabits.ipa 2>/dev/null || stat -f%z uhabits-ios/build/LoopHabits.ipa) bytes" >> "$GITHUB_STEP_SUMMARY"
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: simulator-build-log
           path: build.log
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LoopHabits-ipa
+          path: uhabits-ios/build/LoopHabits.ipa
+          if-no-files-found: error
