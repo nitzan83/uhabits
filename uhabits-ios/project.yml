@@ -65,6 +65,31 @@ targets:
         CODE_SIGNING_ALLOWED: NO
         TEST_HOST: $(BUILT_PRODUCTS_DIR)/LoopHabits.app/LoopHabits
         BUNDLE_LOADER: $(TEST_HOST)
+  # Compiled as its own scheme. Not embedded: an unsigned device archive
+  # rejects an application extension. SideStore on a device can embed it.
+  LoopWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Sources/AppGroup.swift
+      - path: Widgets
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.nitzan83.loophabits.widgets
+        PRODUCT_NAME: LoopWidgets
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        SKIP_INSTALL: YES
+    info:
+      path: Widgets/Info.plist
+      properties:
+        CFBundleDisplayName: Loop Probe
+        MinimumOSVersion: "17.0"
+        ALTAppGroups:
+          - group.io.github.nitzan83.loophabits
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
   LoopHabitsUITests:
     type: bundle.ui-testing
     platform: iOS
@@ -91,5 +116,9 @@ schemes:
       targets:
         - LoopHabitsTests
         - LoopHabitsUITests
-# Reserved, not built until the on-device probe: io.github.nitzan83.loophabits.widgets
-# App group: group.io.github.nitzan83.loophabits
+  LoopWidgets:
+    build:
+      targets:
+        LoopWidgets: all
+    run:
+      config: Debug

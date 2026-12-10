@@ -59,6 +59,23 @@ jobs:
           grep -E 'LoopCore' ../build.log
           echo "LoopCore linked" >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Compile widget extension
+        run: |
+          set -euo pipefail
+          if [[ ! -f uhabits-ios/Widgets/ProbeWidget.swift ]]; then
+            echo "widget probe is not on this branch"
+            exit 0
+          fi
+          cd uhabits-ios
+          DEST=$(bash ../fork/scripts/resolve-simulator.sh "iPhone 16")
+          xcodebuild build \
+            -project LoopHabits.xcodeproj \
+            -scheme LoopWidgets \
+            -destination "$DEST" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO
+          echo "LoopWidgets compiled" >> "$GITHUB_STEP_SUMMARY"
+
       - name: UI tests and screenshots
         run: |
           set -euo pipefail
