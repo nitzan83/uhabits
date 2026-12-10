@@ -26,9 +26,30 @@ struct ContentView: View {
         return "Loop core OK — \(count) habits"
     }()
 
+    @State private var taps = 0
+    @State private var showDiagnostics = false
+
+    private var versionLabel: String {
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+        let sha = Bundle.main.object(forInfoDictionaryKey: "LoopBuildSHA") as? String ?? ""
+        return "Version \(version) (\(sha))"
+    }
+
     var body: some View {
-        Text(status)
-            .accessibilityIdentifier("shell-status")
-            .padding()
+        VStack(spacing: 16) {
+            Text(status)
+                .accessibilityIdentifier("shell-status")
+            Button(versionLabel) {
+                taps += 1
+                if taps >= 7 {
+                    showDiagnostics = true
+                }
+            }
+            .accessibilityIdentifier("version-button")
+        }
+        .padding()
+        .sheet(isPresented: $showDiagnostics) {
+            DiagnosticsView()
+        }
     }
 }
