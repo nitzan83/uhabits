@@ -11,7 +11,7 @@
 
 ## Building and Testing the Project
 
-Please see `docs/BUILD.md` and `docs/TEST.md`
+Please see `docs/BUILD.md`, `docs/TEST.md`, and `docs/ARCHITECTURE.md`
 
 ## Branching Policy
 
