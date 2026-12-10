@@ -20,13 +20,13 @@
 import LoopCore
 import SwiftUI
 
-struct ContentView: View {
+struct ContentView: SwiftUI.View {
     private let status: String = {
         let count = MemoryModelFactory().buildHabitList().size()
         return "Loop core OK — \(count) habits"
     }()
 
-    var body: some View {
+    var body: some SwiftUI.View {
         Text(status)
             .accessibilityIdentifier("shell-status")
             .padding()

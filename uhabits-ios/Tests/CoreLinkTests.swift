@@ -23,6 +23,6 @@ import XCTest
 final class CoreLinkTests: XCTestCase {
     func testMemoryHabitListStartsEmpty() {
         let count = MemoryModelFactory().buildHabitList().size()
-        XCTAssertEqual(count, 0)
+        XCTAssertEqual(Int(count), 0)
     }
 }
