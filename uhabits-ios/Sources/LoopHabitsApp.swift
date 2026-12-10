@@ -18,9 +18,16 @@
  */
 
 import SwiftUI
+import UserNotifications
 
 @main
 struct LoopHabitsApp: App {
+    init() {
+        let probe = NotificationProbe.shared
+        UNUserNotificationCenter.current().delegate = probe
+        probe.registerCategories()
+    }
+
     var body: some Scene {
         WindowGroup {
             ContentView()
