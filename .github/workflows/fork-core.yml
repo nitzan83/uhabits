@@ -80,7 +80,7 @@ jobs:
 
   macos:
     needs: linux
-    if: needs.linux.outputs.ios == 'true'
+    if: needs.linux.outputs.ios == 'true' && (github.ref_name == 'up/ios-targets' || github.ref_name == 'ios')
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
