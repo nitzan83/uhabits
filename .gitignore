@@ -19,3 +19,6 @@ node_modules
 crowdin.yml
 kotlin-js-store
 .kotlin
+*.xcodeproj
+*.xcresult
+uhabits-ios/Sources/Info.plist
