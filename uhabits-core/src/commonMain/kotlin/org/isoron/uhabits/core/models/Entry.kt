@@ -16,9 +16,12 @@
  * You should have received a copy of the GNU General Public License along
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
+@file:OptIn(kotlin.experimental.ExperimentalObjCName::class)
+
 package org.isoron.uhabits.core.models
 
 import org.isoron.platform.time.LocalDate
+import kotlin.native.ObjCName
 
 data class Entry(
     val date: LocalDate,
@@ -56,7 +59,11 @@ data class Entry(
         /**
          * Value indicating that the user did not perform the habit, even though they were
          * expected to perform it.
+         *
+         * Exported as entryNo. Objective-C defines NO as a macro, so the Kotlin name
+         * cannot be the Objective-C property name.
          */
+        @ObjCName(name = "entryNo", swiftName = "entryNo")
         const val NO = 0
 
         /**

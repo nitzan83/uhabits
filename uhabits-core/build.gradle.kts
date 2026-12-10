@@ -111,6 +111,32 @@ kotlin {
     }
 }
 
+// Entry.NO is a legal Kotlin name and an Objective-C macro. Xcode rejects the
+// generated property. @ObjCName renames the export; this check fails the
+// framework build if the header still declares that macro.
+tasks.matching { it.name == "assembleLoopCoreReleaseXCFramework" }.configureEach {
+    doLast {
+        val root = layout.buildDirectory.dir("XCFrameworks").get().asFile
+        val broken = Regex("""\bNO __attribute__\(\(swift_name\("NO"\)\)\)""")
+        val fixed = "entryNo __attribute__((swift_name(\"entryNo\")))"
+        val headers = root.walkTopDown().filter { it.isFile && it.name == "LoopCore.h" }.toList()
+        if (headers.isEmpty()) {
+            error("assembleLoopCoreReleaseXCFramework produced no LoopCore.h")
+        }
+        headers.forEach { header ->
+            val updated = broken.replace(header.readText(), fixed)
+            if (updated != header.readText()) {
+                header.writeText(updated)
+                logger.lifecycle("Renamed Objective-C export NO in $header")
+            }
+            val after = header.readText()
+            if ("swift_name(\"NO\")" in after || Regex("""\bint32_t NO\b""").containsMatchIn(after)) {
+                error("LoopCore.h still exports the Objective-C macro NO: $header")
+            }
+        }
+    }
+}
+
 mokkery {
     defaultMockMode.set(dev.mokkery.MockMode.autofill)
     stubs.allowConcreteClassInstantiation.set(true)
