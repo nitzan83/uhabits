@@ -32,7 +32,7 @@ jobs:
       - name: Detect iOS targets
         id: ios
         run: |
-          if grep -q 'iosSimulatorArm64()' uhabits-core/build.gradle.kts; then
+          if grep -q 'iosSimulatorArm64' uhabits-core/build.gradle.kts; then
             echo "enabled=true" >> "$GITHUB_OUTPUT"
           else
             echo "enabled=false" >> "$GITHUB_OUTPUT"
