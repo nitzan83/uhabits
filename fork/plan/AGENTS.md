@@ -15,7 +15,7 @@ Goal: iOS app that shares upstream's architecture/tests so isoron could maintain
 - Never post, comment, open PRs/issues/discussions on isoron/uhabits. T00 and T42 are human-approved.
 
 ## Commands
-Linux (any agent box, JDK 17 in `/workspace/loop-ios/tools/jdk`; no Android SDK needed):
+Linux (JDK 17; no Android SDK needed). Repository: https://github.com/nitzan83/uhabits.
 - `./gradlew --configure-on-demand :uhabits-core:jvmTest`   # upstream baseline 299 tests, must stay green
 - `./gradlew ktlintCheck`   # enforced upstream; covers iosMain/iosTest too; `ktlintFormat` to fix
 - Apple tasks are SKIPPED on Linux (normal). Kotlin/Native klib compile of commonMain also works on Linux (probe: `fork/plan/ios-compile-probe.patch`).

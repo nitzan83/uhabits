@@ -1,0 +1,550 @@
+[
+  {
+    "tasks": [
+      "T02"
+    ],
+    "description": "Core JVM tests run on Linux CI",
+    "steps": [
+      "Push to ios branch",
+      "fork-core.yml runs :uhabits-core:jvmTest and ktlintCheck",
+      "Summary shows >=299 tests, 0 failures"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T04"
+    ],
+    "description": "Core compiles for iOS (iosArm64 + iosSimulatorArm64) and exports LoopCore.xcframework; Linux workflows unaffected",
+    "steps": [
+      "Run fork-core.yml macOS job",
+      "compileKotlinIosSimulatorArm64 and compileTestKotlinIosSimulatorArm64 succeed",
+      "XCFramework artifact uploaded",
+      "Linux: jvmTest still 299 green, ktlintCheck green, iosSimulatorArm64Test SKIPPED not failed"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T13"
+    ],
+    "description": "Upstream's commonTest suite runs unchanged on the iOS simulator (main correctness proof)",
+    "steps": [
+      "Run :uhabits-core:iosSimulatorArm64Test on macos-15",
+      "fork/scripts/compare-test-counts.sh: iOS test count == @Test count in commonTest (274 at 82c1ff28) + new commonTest tests",
+      "0 failures, 0 skipped",
+      "No upstream test or reference PNG modified (only the one-line @Throws fix)"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T06"
+    ],
+    "description": "Unsigned IPA is produced by CI",
+    "steps": [
+      "Run ios-app.yml",
+      "Download LoopHabits.ipa",
+      "unzip -l shows Payload/LoopHabits.app; lipo -info arm64; no embedded.mobileprovision"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T07"
+    ],
+    "description": "Simulator UI tests attach screenshots",
+    "steps": [
+      "Run UI tests on iPhone 16 and iPhone SE sims",
+      "Artifact screenshots/ contains PNGs per test"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T08"
+    ],
+    "description": "Tagged release publishes IPA and SideStore source.json",
+    "steps": [
+      "Push tag ios-vX.Y.Z",
+      "Release has IPA",
+      "source.json validates and downloadURL returns 200"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T09"
+    ],
+    "description": "App installs via SideStore on Nitzan's iPhone",
+    "steps": [
+      "Follow INSTALL.md",
+      "Add source URL in SideStore",
+      "Install and open app (HUMAN screenshot)"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T10"
+    ],
+    "description": "Diagnostics screen reports App Group, notifications, expiry, build SHA",
+    "steps": [
+      "Settings > tap version 7 times",
+      "Diagnostics shows all fields"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T10"
+    ],
+    "description": "Widget gate G1: widget reads data written by app on device",
+    "steps": [
+      "Install probe build",
+      "Add widget",
+      "Widget shows value from app (HUMAN screenshot)"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T14",
+      "T29"
+    ],
+    "description": "Android Loop .db backup imports with identical data on iOS and JVM",
+    "steps": [
+      "Settings > Import",
+      "Pick loop.db fixture",
+      "Habits, entry counts and scores match golden JSON"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T23"
+    ],
+    "description": "Habit list shows habits with rings and recent days",
+    "steps": [
+      "Launch with fixture",
+      "List shows names, rings, last N days",
+      "Sort and filter change order/visibility"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T23"
+    ],
+    "description": "Toggle a yes/no habit from the list",
+    "steps": [
+      "Create habit 'Read'",
+      "Tap/long-press today's box",
+      "Checkmark and score update; persists after relaunch"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T23",
+      "T27"
+    ],
+    "description": "Numeric habit entry",
+    "steps": [
+      "Create 'Water' at least 8 cups",
+      "Enter 5 then 9",
+      "Target card shows met at 9"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T25"
+    ],
+    "description": "Create and edit habit with all fields",
+    "steps": [
+      "Open add sheet",
+      "Set name, question, color, type, frequency, target, unit, reminder",
+      "Save, reopen, values match"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T26"
+    ],
+    "description": "Habit detail cards",
+    "steps": [
+      "Open habit",
+      "Overview, target, score, history, streaks, frequency, bar, notes visible",
+      "Values match core output"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T27"
+    ],
+    "description": "History editor with skip and notes",
+    "steps": [
+      "Open history editor",
+      "Toggle 3 past days, add note, mark skip",
+      "Streak card updates as expected"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T24"
+    ],
+    "description": "Archive, unarchive, delete, reorder, multi-select",
+    "steps": [
+      "Select 2 habits",
+      "Archive; show archived; unarchive",
+      "Drag reorder persists; delete asks confirmation"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T28"
+    ],
+    "description": "Settings incl. day-change offset and first weekday",
+    "steps": [
+      "Set offset 03:00",
+      "Check at 01:30 (injected clock)",
+      "Entry lands on yesterday"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T29"
+    ],
+    "description": "Export .db and CSV zip; round-trip (uses core HabitsCSVExporter and ZipWriter)",
+    "steps": [
+      "Export .db",
+      "Wipe and import it",
+      "CSV export identical before/after"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T30"
+    ],
+    "description": "Daily auto-backup and optional folder",
+    "steps": [
+      "Advance day (injected clock)",
+      "Backup file appears in Documents",
+      "Only last 7 kept"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T30"
+    ],
+    "description": "Signing-expiry banner",
+    "steps": [
+      "Profile expiry < 48h (injected)",
+      "Banner tells user to refresh in SideStore"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T31"
+    ],
+    "description": "Per-habit reminders via shared ReminderPlanner within the 64-notification budget",
+    "steps": [
+      "Create 12 habits with weekday reminders",
+      "Scheduler requests <= 64",
+      "Nearest triggers kept, rest topped up later"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T32"
+    ],
+    "description": "Notification actions Check/Skip/Snooze",
+    "steps": [
+      "Receive reminder",
+      "Tap Check without opening app",
+      "Habit checked for correct date"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T33"
+    ],
+    "description": "App Intents and App Shortcuts",
+    "steps": [
+      "Run 'Check habit' in Shortcuts",
+      "Entry recorded",
+      "'Habits left today' returns count"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T35"
+    ],
+    "description": "(G1) Home-screen widgets",
+    "steps": [
+      "Add Checkmark, Habit list, Score widgets",
+      "They show current data"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T36"
+    ],
+    "description": "(G1) Interactive widget toggle and lock-screen widgets",
+    "steps": [
+      "Tap checkbox on widget",
+      "Widget updates immediately",
+      "App reflects it after opening"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T37"
+    ],
+    "description": "Onboarding and About with GPL notice",
+    "steps": [
+      "Fresh install shows intro with Import option",
+      "About shows GPL-3.0, upstream credit, source commit link"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T38"
+    ],
+    "description": "Accessibility and performance",
+    "steps": [
+      "AX5 Dynamic Type: no clipped text",
+      "Dark mode screenshots",
+      "200 habits/10 years: detail opens < 500 ms"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T39"
+    ],
+    "description": "Data survives 7-day expiry and SideStore refresh",
+    "steps": [
+      "Let app expire or refresh in SideStore",
+      "Open app",
+      "All habits and entries intact (HUMAN)"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T01",
+      "T37"
+    ],
+    "description": "GPL compliance checks",
+    "steps": [
+      "scripts/check-license.sh in CI",
+      "LICENSE.txt unchanged",
+      "New files carry GPL header"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T01"
+    ],
+    "description": "Branch model and path guard: Upstream-trailer commits never touch fork-only paths",
+    "steps": [
+      "Add a commit touching fork/ with an Upstream trailer on a test branch",
+      "check-upstream-paths.sh fails",
+      "Remove it; passes"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T02",
+      "T13"
+    ],
+    "description": "Weekly upstream-sync CI merges upstream dev, runs jvmTest + iosSimulatorArm64Test + Swift build, opens PR or issue",
+    "steps": [
+      "Dispatch fork-upstream-sync.yml",
+      "Run is green and no-op on current dev",
+      "Dry-run with an injected conflicting upstream commit opens an issue"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T03",
+      "T04"
+    ],
+    "description": "docs/ARCHITECTURE.md exists, every path/class/count in it is true",
+    "steps": [
+      "Run check-architecture-doc.sh",
+      "All backticked paths and classes resolve at current dev"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T04",
+      "T13"
+    ],
+    "description": "BUILD/TEST docs describe iOS commands without changing existing Linux instructions",
+    "steps": [
+      "Diff of docs/BUILD.md and docs/TEST.md is additive",
+      "Existing commands in TEST.md still work on Linux"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T11",
+      "T12"
+    ],
+    "description": "iOS actuals for Database, Files, Canvas, Image, date formatter pass the upstream view and database tests",
+    "steps": [
+      "BaseUnitTest subclasses (195 tests) green on iOS",
+      "Canvas/formatter/BarChart/HistoryChart tests (18) green on iOS against unmodified reference PNGs"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T14"
+    ],
+    "description": "Preferences storage and IosAppComponent expose real upstream classes to Swift (no DTO facade)",
+    "steps": [
+      "iosTest golden import matches JVM golden JSON",
+      "XCTest calls ListHabitsPresenter.buildState from Swift"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T15"
+    ],
+    "description": "EditHabitPresenter shared and tested (Android unchanged)",
+    "steps": [
+      "commonTest >= 12 cases green on JVM and iOS",
+      "git diff vs dev shows no uhabits-android changes"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T16"
+    ],
+    "description": "ReminderPlanner shared and tested",
+    "steps": [
+      "commonTest >= 10 cases green on JVM and iOS",
+      "64-slot budget and dropped list verified"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T17"
+    ],
+    "description": "BackupPolicy shared and tested (file name format identical to Android)",
+    "steps": [
+      "commonTest >= 8 cases",
+      "Generated name matches regex ^Loop Habits Backup .+\\.db$"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T18",
+      "T19",
+      "T20",
+      "T21"
+    ],
+    "description": "Score, Streak, Frequency and Target charts are shared Canvas views with commonTest pixel tests",
+    "steps": [
+      "Four chart tests with new reference PNGs green on JVM and iOS",
+      "PR description compares to Android androidTest reference images"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T22"
+    ],
+    "description": "Android strings.xml converted to a String Catalog by a tested tool",
+    "steps": [
+      "190/190 keys in en",
+      "Per-locale counts equal Android files",
+      "Missing key fails CI"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T23",
+      "T26"
+    ],
+    "description": "Swift files mirror Android screen names and implement upstream Screen interfaces",
+    "steps": [
+      "fork/scripts/check-mirror-names.sh lists each Android screen and its Swift counterpart",
+      "ListHabitsScreen.swift implements ListHabitsBehavior.Screen"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T04",
+      "T39"
+    ],
+    "description": "Fork keeps Android module untouched (except T41 drafts)",
+    "steps": [
+      "git diff dev..ios -- uhabits-android is empty"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T00"
+    ],
+    "description": "Maintainer proposal decision recorded (HUMAN-APPROVAL, optional)",
+    "steps": [
+      "Nitzan answers post / edit / skip for plan/maintainer-proposal.md",
+      "Nothing posted by an agent"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T42"
+    ],
+    "description": "Every up/* branch is clean: applies on current dev, jvmTest + ktlintCheck green, <= 500 changed lines, no fork-only paths",
+    "steps": [
+      "extract-upstream.sh per topic",
+      "Linux CI green for each branch"
+    ],
+    "passes": false
+  },
+  {
+    "tasks": [
+      "T40"
+    ],
+    "description": "(Optional) DateUtils and ReminderScheduler moved to commonMain with their 19 tests, Android behavior unchanged",
+    "steps": [
+      "jvmTest total 299 unchanged",
+      "iOS runs +19",
+      "Android module compiles or flagged for maintainer CI"
+    ],
+    "passes": false
+  }
+]

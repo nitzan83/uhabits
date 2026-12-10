@@ -11,7 +11,7 @@ Android and iOS from one repo, and so the iOS work can be offered upstream in sm
 - upstream's existing `commonTest` suite runs unchanged on the iOS simulator and is the main correctness proof;
 - Swift is a thin view layer whose files and names mirror the Android app's screens;
 - everything follows upstream's `docs/GUIDELINES.md` (git-flow on `dev`, small independent PRs, ktlint, semver, discuss first).
-Constraints unchanged: public repo `nitzan83/loop-ios`, GPL-3.0, CI on GitHub Actions `macos-15` producing an unsigned IPA, install via
+Constraints unchanged: public repo `nitzan83/uhabits`, GPL-3.0, CI on GitHub Actions `macos-15` producing an unsigned IPA, install via
 SideStore on a free Apple ID, Nitzan's Mac used once (first install).
 
 ## 2. Evidence (measured on the box, commit `82c1ff28`)
@@ -78,7 +78,7 @@ Compose Multiplatform for iOS was reconsidered with evidence:
 **Recommendation:** SwiftUI. **Open question for the maintainer (asked in `plan/maintainer-proposal.md`):** if isoron would rather not review Swift, CMP is the alternative; this plan's Kotlin layers (T11–T22) are identical for both, so the choice only changes T23–T38 and nothing earlier is wasted.
 
 ## 5. Repository, branches and conventions (GUIDELINES.md compliance)
-Fork `nitzan83/loop-ios` (public, GPL-3.0). Fork-only material lives in clearly separated places; everything else must be upstreamable.
+Fork `nitzan83/uhabits` (public, GPL-3.0). Fork-only material lives in clearly separated places; everything else must be upstreamable.
 - Branches: `dev` = read-only mirror of `isoron/uhabits:dev` (fast-forward only). `ios` = integration branch = `dev` + iOS work (long-lived, **merge-based sync**, never force-pushed). `up/<topic>` = one branch per upstream PR, based on `dev`, containing only upstreamable commits. `task/Txx-name` = agent working branches off `ios`.
 - Commit trailers on `ios`: `Upstream: <topic>` (goes into `up/<topic>`) or `Fork-only`. `scripts/extract-upstream.sh <topic>` cherry-picks the `Upstream:` commits onto `dev`; CI runs jvmTest + ktlintCheck on every `up/*` result, so each is independently mergeable and green.
 - **Path guard (CI):** commits marked `Upstream:` may not touch `fork/**`, `sidestore/**`, `.github/workflows/fork-*`, root `AGENTS.md`.

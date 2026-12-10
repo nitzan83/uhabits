@@ -1,0 +1,64 @@
+name: fork-hygiene
+
+on:
+  push:
+    branches:
+      - ios
+      - "task/**"
+      - "up/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: LICENSE.txt matches upstream
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/LICENSE.upstream.txt \
+            https://raw.githubusercontent.com/iSoron/uhabits/82c1ff287a8ac05321bfa95b61399fa8a2d1da5b/LICENSE.txt
+          cmp LICENSE.txt /tmp/LICENSE.upstream.txt
+          sha256sum LICENSE.txt | tee license.sha256
+          echo "LICENSE.txt sha256 matches upstream 82c1ff28" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: License headers and id guard
+        run: |
+          set -euo pipefail
+          git fetch origin dev:dev
+          fork/scripts/check-license.sh
+          fork/scripts/check-no-hardcoded-ids.sh
+          fork/scripts/check-mirror-names.sh --report
+
+      - name: Sample up/test branch
+        run: |
+          set -euo pipefail
+          git config user.email "ci@users.noreply.github.com"
+          git config user.name "fork-hygiene"
+          git checkout -B up/test
+          printf '\n<!-- hygiene sample -->\n' >> docs/TEST.md
+          git add docs/TEST.md
+          git commit -m "sample allowed upstream commit" -m "Upstream: test"
+          fork/scripts/check-upstream-paths.sh
+          fork/scripts/extract-upstream.sh test | tee /tmp/extract.txt
+          WT=$(sed -n 's/^WORKTREE=//p' /tmp/extract.txt)
+          # The extracted tree is dev plus the sample docs line, and nothing under fork/.
+          if git -C "$WT" diff --name-only dev | grep -q '^fork/'; then
+            echo "extract leaked a fork path" >&2
+            exit 1
+          fi
+          echo "x" >> fork/plan/PLAN.md
+          git add fork/plan/PLAN.md
+          git commit -m "sample forbidden upstream commit" -m "Upstream: test"
+          if fork/scripts/check-upstream-paths.sh; then
+            echo "path guard should have failed" >&2
+            exit 1
+          fi
+          echo "path guard rejected an Upstream commit that touches fork/" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "extract-upstream.sh sample passed" >> "$GITHUB_STEP_SUMMARY"
