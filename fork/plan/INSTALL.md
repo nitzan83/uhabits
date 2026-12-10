@@ -10,7 +10,7 @@ After that, everything happens on the iPhone. Takes about 20 minutes.
 - Your iPhone (iOS 17 or newer), your Mac, and a USB cable.
 - An Apple ID with two-factor login. It can be your normal one; Apple only uses it to sign the apps.
   It never goes to us or to GitHub.
-- The Loop install link (we'll send it): `https://nitzan83.github.io/loop-ios/sidestore/source.json`
+- The Loop install link (published by the `ios-v*` release; confirmed in T09): `https://nitzan83.github.io/uhabits/sidestore/source.json`
 
 ## 1. On the iPhone: install LocalDevVPN
 1. Open the App Store, search **LocalDevVPN**, install it. (It's a local-only "VPN" that lets SideStore talk to

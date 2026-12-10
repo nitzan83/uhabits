@@ -18,7 +18,7 @@ Upstream-facing posting/opening of anything is never done by an agent: T00 and T
 - Verify: HUMAN — his decision recorded in `fork/feature_list.json` note.
 
 **T01 Fork bootstrap and branch model [F]** — deps: Nitzan confirms repo creation (D1)
-- Fork isoron/uhabits → nitzan83/loop-ios (public). Branches: `dev` (mirror), `ios` from `82c1ff28`. Add `fork/` (AGENTS.md, feature_list.json, plan/,
+- Fork isoron/uhabits → nitzan83/uhabits (public). Branches: `dev` (mirror), `ios` from `82c1ff28`. Add `fork/` (AGENTS.md, feature_list.json, plan/,
   sidestore/, scripts/), root `AGENTS.md` pointer, `NOTICE.md` addendum, `fork/scripts/check-license.sh`, `fork/scripts/extract-upstream.sh`,
   `fork/scripts/check-upstream-paths.sh` (fails if an `Upstream:` commit touches `fork/**`, `sidestore/**`, `.github/workflows/fork-*`, root `AGENTS.md`). Also `fork/scripts/check-mirror-names.sh` (checks that each Android screen in SPEC section 7 has its Swift counterpart; used from T23).
 - Accept: `LICENSE.txt` sha256 equals upstream; scripts pass on a sample `up/test` branch.

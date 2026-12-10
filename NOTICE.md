@@ -205,3 +205,12 @@ Opencsv is a very simple CSV (comma-separated values) parser library for Java.
 	WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 	See the License for the specific language governing permissions and
 	limitations under the License.
+
+## Loop Habits iOS port
+
+This fork (https://github.com/nitzan83/uhabits) adds an unofficial iOS app on top of
+Loop Habit Tracker. The iOS port is copyright (C) 2026 Nitzan Shulman and contributors
+and is released under the GNU General Public License version 3, the same license as
+the upstream project. Upstream copyright remains with Álinson Santos Xavier and
+contributors. The iOS app is not affiliated with, or endorsed by, the upstream
+Loop Habit Tracker project. `LICENSE.txt` is unchanged from upstream.
