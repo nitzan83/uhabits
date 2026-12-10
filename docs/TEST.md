@@ -9,6 +9,8 @@ Loop Habit Tracker has a fairly large number of automated tests to reduce the ch
 
 Unit tests can be launched by running `./gradlew test` or by right-clicking a particular class/method in Android Studio and selecting "Run testMethod()" or "Run ClassTest". An alternative way is to use `build.sh`, the script used by our continuous integration server. By running `./build.sh build`, the script will automatically build and run all small tests.
 
+The tests in `uhabits-core/src/commonTest` also run on the iOS simulator (macOS only): `./gradlew :uhabits-core:iosSimulatorArm64Test`. Tests that live in `jvmTest` run on the JVM only. On Linux that iOS task is skipped, not failed.
+
 ## Running instrumented tests
 
 To run medium tests, it is recommended to use the `build.sh` script.

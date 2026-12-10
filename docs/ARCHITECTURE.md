@@ -8,7 +8,7 @@ Numbers below were measured at commit 82c1ff28 (branch dev). They will drift; th
 
 | Module | What it is | Language | Targets |
 |---|---|---|---|
-| `uhabits-core` | Models, database, commands, importers and exporters, preferences, screen behaviors and presenters, and Canvas-drawn views. Nothing in this module depends on a particular operating system. | Kotlin Multiplatform | JVM, JS (browser) |
+| `uhabits-core` | Models, database, commands, importers and exporters, preferences, screen behaviors and presenters, and Canvas-drawn views. Nothing in `uhabits-core/src/commonMain` depends on a particular operating system. | Kotlin Multiplatform | JVM, JS (browser), iOS (`iosArm64`, `iosSimulatorArm64`) |
 | `uhabits-android` | The Android app: activities, Android Views, widgets, notifications, alarms, backups, and the Tasker plugin. | Kotlin (and a little Java), Android Views and ViewBinding | Android (minSdk 28) |
 
 ## Layers inside uhabits-core
@@ -41,14 +41,16 @@ Business rules (scores, streaks, frequencies, what "done" means, the day-change 
 | `uhabits-core/src/commonMain` | layers 1–5 | 8,888 in 102 files |
 | `uhabits-core/src/jvmMain` | JVM and Android actuals (`JavaDatabase`, `JavaCanvas`) plus `DateUtils`, `ReminderScheduler`, and `MidnightTimer` | 1,082 in 13 files |
 | `uhabits-core/src/jsMain` | browser actuals (sql.js, jszip, HTML canvas) | 700 in 7 files |
+| `uhabits-core/src/iosMain` | iOS actuals: `format`, `computeToday`, `getFirstWeekdayNumberAccordingToLocale`, `ZipReader`, and `ZipWriter` | 377 in 3 files |
 | `uhabits-core/src/commonTest` | tests that run on every platform | 6,353 in 56 files, 274 tests |
 | `uhabits-core/src/jvmTest` | tests of JVM-specific code | 792 in 7 files, 25 tests |
+| `uhabits-core/src/iosTest` | placeholders for `TestPlatformHelper` and `TestDatabaseHelper` until the database and canvas actuals exist | 41 in 1 file |
 
 Put new code in `uhabits-core/src/commonMain` unless it needs an operating-system API. If it does, define a small interface in layer 1 (or an `expect` declaration) and implement it per platform. `uhabits-core/src/commonMain` has no `java.*` or Android imports.
 
 ## Tests
 
-`uhabits-core/src/commonTest` is the main safety net. It runs on the JVM (`./gradlew :uhabits-core:jvmTest`) and in the browser. Platform-specific helpers (a test database, a test canvas, fonts) are provided per platform from `TestPlatformHelper.kt` and `TestDatabaseHelper`. Behaviors and presenters are tested with Mokkery mocks and an in-memory `HabitList` (`BaseUnitTest`). View tests render into a test canvas and compare with a reference PNG (tolerance: 1% average luminosity). `uhabits-android` holds the instrumented tests; see `docs/TEST.md`.
+`uhabits-core/src/commonTest` is the main safety net. It runs on the JVM (`./gradlew :uhabits-core:jvmTest`), in the browser, and on the iOS simulator (`./gradlew :uhabits-core:iosSimulatorArm64Test`, macOS only). Platform-specific helpers (a test database, a test canvas, fonts) are provided per platform from `TestPlatformHelper.kt` and `TestDatabaseHelper`. Behaviors and presenters are tested with Mokkery mocks and an in-memory `HabitList` (`BaseUnitTest`). View tests render into a test canvas and compare with a reference PNG (tolerance: 1% average luminosity). `uhabits-android` holds the instrumented tests; see `docs/TEST.md`.
 
 ## Dependency injection
 
