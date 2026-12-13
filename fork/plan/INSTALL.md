@@ -4,19 +4,19 @@ You need your Mac **once** (and again only if SideStore's pairing breaks, e.g. s
 After that, everything happens on the iPhone. Takes about 20 minutes.
 
 > Important: **never delete the Loop app** to "fix" it. Deleting erases your habits. If it stops opening,
-> it has only expired — refresh it in SideStore (step 4) and everything comes back.
+> it has only expired — refresh it in SideStore (the weekly step below) and everything comes back.
 
 ## What you need
 - Your iPhone (iOS 17 or newer), your Mac, and a USB cable.
 - An Apple ID with two-factor login. It can be your normal one; Apple only uses it to sign the apps.
   It never goes to us or to GitHub.
-- SideStore source (ios-v0.0.1): `https://nitzan83.github.io/uhabits/sidestore/source.json`
-- GitHub release: `https://github.com/nitzan83/uhabits/releases/tag/ios-v0.0.1`
-- IPA (also attached to that release): `https://nitzan83.github.io/uhabits/sidestore/LoopHabits.ipa`
+- SideStore source (paste this in SideStore): `https://nitzan83.github.io/uhabits/sidestore/source.json`
+- GitHub release, with the IPA attached: `https://github.com/nitzan83/uhabits/releases/tag/ios-v0.0.1`
 
-ios-v0.0.1 is the shell. The first screen says **Loop core OK — 0 habits**.
-Import, reminders, and widgets are not in this build. T09 is installing this shell.
-The on-device probe (diagnostics and one widget) is branch `task/t10-device-probe` and is not released.
+This build is the first installable shell (ios-v0.0.1). Open the app and you should see
+**Loop core OK — 0 habits**. There is no habit list, import, reminders, or widgets yet.
+If SideStore says it cannot add the source, the website is not published yet. That is a
+one-time GitHub Pages switch on the computer, not something to fix on the phone.
 
 ## 1. On the iPhone: install LocalDevVPN
 1. Open the App Store, search **LocalDevVPN**, install it. (It's a local-only "VPN" that lets SideStore talk to
@@ -41,27 +41,19 @@ The on-device probe (diagnostics and one widget) is branch `task/t10-device-prob
 4. Open **SideStore** → sign in with the same Apple ID → **My Apps** → tap the **7 DAYS** button next to
    SideStore. If asked to revoke/create a certificate, tap **Yes / Refresh Now**. SideStore closes and reopens.
 
-## 4. Install Loop
-1. In SideStore → **Sources** → **+** → paste the Loop source link above → **Add**.
-2. Open the Loop source → **Loop Habits (iOS port)** → **Get/Install**. Keep LocalDevVPN connected.
+## 4. Add the Loop source and install it
+1. In SideStore → **Sources** → **+** → paste this link → **Add**:
+   `https://nitzan83.github.io/uhabits/sidestore/source.json`
+2. Open that source → **Loop Habits (iOS port)** → **Get** (or **Install**). Keep LocalDevVPN connected.
 3. Loop appears on the home screen. Open it.
-4. First screen: tap **Import Android backup** if you have one (see below), or **Start fresh**.
-5. Allow notifications when asked (for reminders).
-
-### Bringing your Android Loop data over
-On Android (if you still have it): Loop → Settings → **Export full backup** → save the `.db` file to Google Drive
-or email it to yourself. On the iPhone: save that file to Files, then in Loop → Settings → **Import** → pick it.
-(If you only have an old automatic backup file from Android, that works too.)
-
-### Adding widgets (if this version has them)
-Long-press the home screen → **+** → search **Loop** → pick a widget. If it says "Open Loop to finish setup",
-open Loop once. If it still says so, reinstall Loop **through SideStore** (not Sideloadly) and tell us.
+4. The screen should say **Loop core OK — 0 habits**. That is the whole app in this version.
+   Send a screenshot of that screen.
 
 ## 5. Every week (mostly automatic)
 - Apps signed with a free Apple ID expire after 7 days. SideStore renews them in the background **if
   LocalDevVPN is connected and you're on Wi-Fi**. Keep LocalDevVPN on.
 - Check once a week: SideStore → My Apps. If a counter shows 1–2 days, tap it to refresh now.
-- Loop also shows a banner "Refresh me in SideStore" two days before it expires.
+- This shell does not show its own expiry banner. The counter in SideStore is the one to watch.
 - Only 3 sideloaded apps can be active at once (SideStore counts as one), and only 10 new app IDs per week.
 
 ## 6. Updates
@@ -75,12 +67,14 @@ SideStore shows an update badge for Loop when a new version is released → **Up
 | Refresh fails with a pairing error | Often after an iOS update. Mac: iloader → Manage Pairing File → **Place beside SideStore**. |
 | "Maximum number of apps" | Free accounts allow 3 active sideloaded apps. Remove one you don't use from SideStore. |
 | "Too many App IDs" | Wait — IDs expire 7 days after they were created. |
-| Reminders don't fire | Settings → Notifications → Loop → Allow. Then open Loop once so it reschedules. |
+| SideStore cannot add the source | The source website is not up yet. Wait until `source.json` opens in Safari, then try Add again. Do not delete SideStore. |
 
-## 10-minute check after each release (please send a screenshot of step 5)
-1. Open Loop; your habits are there. 2. Check one habit for today. 3. Wait for (or set a 2-minute) reminder,
-tap **Check** on the lock screen. 4. Run the "Check habit" Shortcut. 5. Settings → tap the version 7 times →
-screenshot the Diagnostics screen and send it.
+## Check after this install
+1. Open Loop.
+2. The screen says **Loop core OK — 0 habits**.
+3. Send a screenshot of that screen.
+
+Habits, reminders, Shortcuts, and a Diagnostics screen are not in ios-v0.0.1. Those checks come with a later build.
 
 Sources: SideStore install guide https://docs.sidestore.io/docs/installation/install ;
 limits https://docs.sidestore.io/docs/faq ; App IDs https://faq.altstore.io/altstore-classic/app-ids ;
