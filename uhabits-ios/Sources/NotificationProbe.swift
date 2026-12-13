@@ -22,6 +22,7 @@ import UserNotifications
 
 /// Registers the Check / Skip / Snooze category. Does not ask for permission.
 final class NotificationProbe: NSObject, UNUserNotificationCenterDelegate {
+    @MainActor
     static let shared = NotificationProbe()
     static let categoryId = "HABIT_PROBE"
     static let lastActionKey = "lastNotificationAction"
