@@ -59,6 +59,31 @@ jobs:
           grep -E 'LoopCore' ../build.log
           echo "LoopCore linked" >> "$GITHUB_STEP_SUMMARY"
 
+      - name: UI tests and screenshots
+        run: |
+          set -euo pipefail
+          cd uhabits-ios
+          mkdir -p build/screenshots
+          for NAME in "iPhone 16" "iPhone SE (3rd generation)"; do
+            DEST=$(bash ../fork/scripts/resolve-simulator.sh "$NAME")
+            SAFE=$(printf '%s' "$NAME" | tr ' ()' '---')
+            RESULT="build/${SAFE}.xcresult"
+            rm -rf "$RESULT"
+            echo "testing destination=$DEST"
+            xcodebuild test \
+              -project LoopHabits.xcodeproj \
+              -scheme LoopHabits \
+              -destination "$DEST" \
+              -only-testing:LoopHabitsUITests \
+              -resultBundlePath "$RESULT" \
+              CODE_SIGNING_ALLOWED=NO \
+              CODE_SIGNING_REQUIRED=NO
+            bash ../fork/scripts/export-xcresult-screenshots.sh \
+              "$RESULT" "build/screenshots/${SAFE}"
+          done
+          find build/screenshots -name '*.png' | tee ../screenshot-list.txt
+          echo "screenshots $(wc -l < ../screenshot-list.txt | tr -d ' ')" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Unsigned device IPA
         run: |
           set -euo pipefail
@@ -75,4 +100,10 @@ jobs:
         with:
           name: LoopHabits-ipa
           path: uhabits-ios/build/LoopHabits.ipa
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: uhabits-ios/build/screenshots
           if-no-files-found: error
