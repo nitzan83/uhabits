@@ -10,7 +10,13 @@ After that, everything happens on the iPhone. Takes about 20 minutes.
 - Your iPhone (iOS 17 or newer), your Mac, and a USB cable.
 - An Apple ID with two-factor login. It can be your normal one; Apple only uses it to sign the apps.
   It never goes to us or to GitHub.
-- The Loop install link (published by the `ios-v*` release; confirmed in T09): `https://nitzan83.github.io/uhabits/sidestore/source.json`
+- SideStore source (ios-v0.0.1): `https://nitzan83.github.io/uhabits/sidestore/source.json`
+- GitHub release: `https://github.com/nitzan83/uhabits/releases/tag/ios-v0.0.1`
+- IPA (also attached to that release): `https://nitzan83.github.io/uhabits/sidestore/LoopHabits.ipa`
+
+ios-v0.0.1 is the shell. The first screen says **Loop core OK — 0 habits**.
+Import, reminders, and widgets are not in this build. T09 is installing this shell.
+The on-device probe (diagnostics and one widget) is branch `task/t10-device-probe` and is not released.
 
 ## 1. On the iPhone: install LocalDevVPN
 1. Open the App Store, search **LocalDevVPN**, install it. (It's a local-only "VPN" that lets SideStore talk to
