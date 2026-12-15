@@ -19,23 +19,20 @@
 
 package org.isoron.platform.io
 
-import org.isoron.platform.gui.Canvas
-import org.isoron.platform.time.LocalDateFormatter
-
-actual fun createTestFileOpener(): FileOpener = TODO("T11")
-
-actual fun createTestDatabaseOpener(): DatabaseOpener = TODO("T11")
-
-actual suspend fun createTestDatabaseOpenerSuspend(): DatabaseOpener = TODO("T11")
-
-actual fun createTestCanvas(width: Int, height: Int): Canvas = TODO("T12 $width $height")
-
-actual fun createTestDateFormatter(): LocalDateFormatter = TODO("T12")
-
-actual suspend fun ensureFontsLoaded() = Unit
+import org.isoron.uhabits.core.DATABASE_VERSION
 
 actual object TestDatabaseHelper {
-    actual suspend fun createEmptyDatabase(): Database = TODO("T11")
+    private val fileOpener = IosFileOpener()
 
-    actual suspend fun loadMigrationSQL(version: Int): String = TODO("T11 migration $version")
+    actual suspend fun createEmptyDatabase(): Database {
+        val db = IosDatabaseOpener().open(":memory:")
+        db.setVersion(8)
+        db.migrateTo(DATABASE_VERSION) { version -> loadMigrationSQL(version) }
+        return db
+    }
+
+    actual suspend fun loadMigrationSQL(version: Int): String {
+        val path = "migrations/%02d.sql".format(version)
+        return fileOpener.openResourceFile(path).lines().joinToString("\n")
+    }
 }
