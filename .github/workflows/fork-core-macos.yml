@@ -8,6 +8,7 @@ on:
     branches:
       - ios
       - up/ios-targets
+      - up/ios-database
   workflow_dispatch:
 
 permissions:
@@ -19,7 +20,7 @@ concurrency:
 
 jobs:
   macos:
-    if: github.ref_name == 'up/ios-targets' || github.ref_name == 'ios'
+    if: github.ref_name == 'up/ios-targets' || github.ref_name == 'up/ios-database' || github.ref_name == 'ios'
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
@@ -37,27 +38,28 @@ jobs:
       - name: Require the iOS simulator target
         run: grep -q 'iosSimulatorArm64' uhabits-core/build.gradle.kts
 
-      - name: Compile, filtered simulator tests, XCFramework
+      - name: Compile, simulator tests, XCFramework
         run: |
           set -euo pipefail
           ./gradlew --console=plain \
             :uhabits-core:compileKotlinIosSimulatorArm64 \
             :uhabits-core:compileTestKotlinIosSimulatorArm64 \
             :uhabits-core:iosSimulatorArm64Test \
-            --tests org.isoron.platform.io.ZipTest \
-            --tests org.isoron.platform.io.StringsTest \
-            --tests org.isoron.platform.utils.StringUtilsTest \
-            --tests org.isoron.platform.gui.DatesTest \
             :uhabits-core:assembleLoopCoreReleaseXCFramework
 
-      - name: JUnit summary (filtered iOS tests)
+      - name: JUnit summary (iOS tests except T12 canvas/formatter)
         if: always()
         run: |
           set -euo pipefail
-          python3 fork/scripts/junit-summary.py --min 1 --max-skipped 0 \
+          python3 fork/scripts/junit-summary.py --min 200 --max-skipped 0 \
             uhabits-core/build/test-results/iosSimulatorArm64Test | tee ios-summary.txt
           {
-            echo "## iosSimulatorArm64Test (Zip, Strings, StringUtils, Dates)"
+            echo "## iosSimulatorArm64Test"
+            echo "Excluded until T12 (18 tests, not part of this run):"
+            echo "- org.isoron.platform.gui.CanvasTest (1)"
+            echo "- org.isoron.platform.time.LocalDateFormatterTest (5)"
+            echo "- org.isoron.uhabits.core.ui.views.BarChartTest (4)"
+            echo "- org.isoron.uhabits.core.ui.views.HistoryChartTest (8)"
             cat ios-summary.txt
           } >> "$GITHUB_STEP_SUMMARY"
 
