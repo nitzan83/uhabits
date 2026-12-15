@@ -19,10 +19,8 @@
 
 package org.isoron.platform.io
 
-import kotlinx.cinterop.ByteVar
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
-import kotlinx.cinterop.reinterpret
 import kotlinx.cinterop.usePinned
 import org.isoron.platform.gui.Image
 import platform.Foundation.NSData
@@ -32,6 +30,7 @@ import platform.Foundation.NSTemporaryDirectory
 import platform.Foundation.dataWithBytes
 import platform.Foundation.dataWithContentsOfFile
 import platform.Foundation.writeToFile
+import platform.posix.memcpy
 
 /**
  * Files for Apple targets.
@@ -149,9 +148,12 @@ private class IosUserFile(override val pathString: String) : UserFile {
 private fun readFile(path: String): ByteArray {
     val data = NSData.dataWithContentsOfFile(path) ?: error("Cannot read $path")
     val size = data.length.toInt()
-    if (size == 0) return ByteArray(0)
-    val bytes = data.bytes ?: error("Cannot read $path")
-    return bytes.reinterpret<ByteVar>().readBytes(size)
+    if (size == 0 || data.bytes == null) return ByteArray(0)
+    val out = ByteArray(size)
+    out.usePinned { pinned ->
+        memcpy(pinned.addressOf(0), data.bytes, data.length)
+    }
+    return out
 }
 
 @OptIn(ExperimentalForeignApi::class)

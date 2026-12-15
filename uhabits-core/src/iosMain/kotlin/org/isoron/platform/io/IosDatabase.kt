@@ -19,11 +19,12 @@
 
 package org.isoron.platform.io
 
+import cnames.structs.sqlite3
+import cnames.structs.sqlite3_stmt
 import csqlite.SQLITE_DONE
 import csqlite.SQLITE_NULL
 import csqlite.SQLITE_OK
 import csqlite.SQLITE_ROW
-import csqlite.sqlite3
 import csqlite.sqlite3_bind_double
 import csqlite.sqlite3_bind_int
 import csqlite.sqlite3_bind_int64
@@ -42,7 +43,6 @@ import csqlite.sqlite3_open
 import csqlite.sqlite3_prepare_v2
 import csqlite.sqlite3_reset
 import csqlite.sqlite3_step
-import csqlite.sqlite3_stmt
 import csqlite.uhabits_sqlite3_bind_text
 import kotlinx.cinterop.ByteVar
 import kotlinx.cinterop.CPointer
