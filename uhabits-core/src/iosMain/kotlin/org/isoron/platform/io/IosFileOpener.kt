@@ -37,8 +37,9 @@ import platform.posix.memcpy
  *
  * Resources resolve to `$UHABITS_ASSETS/main/<path>`, then `$UHABITS_ASSETS/test/<path>`.
  * The iOS simulator test task sets `UHABITS_ASSETS` to `uhabits-core/assets`.
- * When the variable is unset, the fallback is `./assets` if that directory exists,
- * otherwise `./uhabits-core/assets`.
+ * `simctl spawn` only forwards variables named `SIMCTL_CHILD_*`, so that name is
+ * checked as well. When neither is set, the fallback is `./assets` if that
+ * directory exists, otherwise `./uhabits-core/assets`.
  *
  * User files are relative to a per-process directory under `NSTemporaryDirectory`.
  */
@@ -187,7 +188,9 @@ private fun joinPath(parent: String, child: String): String {
 
 @OptIn(ExperimentalForeignApi::class)
 private fun assetsRoot(): String {
-    val fromEnv = NSProcessInfo.processInfo.environment["UHABITS_ASSETS"]?.toString()
+    val env = NSProcessInfo.processInfo.environment
+    val fromEnv = env["UHABITS_ASSETS"]?.toString()
+        ?: env["SIMCTL_CHILD_UHABITS_ASSETS"]?.toString()
     if (!fromEnv.isNullOrBlank()) return fromEnv
     val cwd = NSFileManager.defaultManager.currentDirectoryPath.trimEnd('/')
     val direct = "$cwd/assets"

@@ -175,7 +175,10 @@ val iosTestsDeferredToCanvas = listOf(
 
 tasks.withType<org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest>().configureEach {
     if (name != "iosSimulatorArm64Test") return@configureEach
-    environment("UHABITS_ASSETS", file("assets").absolutePath)
+    // simctl spawn only forwards variables prefixed with SIMCTL_CHILD_.
+    val assets = file("assets").absolutePath
+    environment("UHABITS_ASSETS", assets)
+    environment("SIMCTL_CHILD_UHABITS_ASSETS", assets)
     iosTestsDeferredToCanvas.forEach { className ->
         filter.excludeTestsMatching(className)
         filter.excludeTestsMatching("$className.*")
