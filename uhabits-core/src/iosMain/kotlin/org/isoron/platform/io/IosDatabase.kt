@@ -37,6 +37,7 @@ import csqlite.sqlite3_column_text
 import csqlite.sqlite3_column_type
 import csqlite.sqlite3_errmsg
 import csqlite.sqlite3_finalize
+import csqlite.sqlite3_next_stmt
 import csqlite.sqlite3_open
 import csqlite.sqlite3_prepare_v2
 import csqlite.sqlite3_reset
@@ -71,6 +72,15 @@ class IosDatabase(private val db: CPointer<sqlite3>) : Database {
     }
 
     override fun close() {
+        // JDBC closes statements with the connection. sqlite3_close returns
+        // SQLITE_BUSY while any prepared statement is still open, which is how
+        // the repository tests leave the database.
+        var stmt = sqlite3_next_stmt(db, null)
+        while (stmt != null) {
+            val next = sqlite3_next_stmt(db, stmt)
+            sqlite3_finalize(stmt)
+            stmt = next
+        }
         val rc = sqlite3_close(db)
         if (rc != SQLITE_OK) fail(rc, "close")
     }
