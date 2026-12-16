@@ -32,7 +32,7 @@ actual object TestDatabaseHelper {
     }
 
     actual suspend fun loadMigrationSQL(version: Int): String {
-        val path = "migrations/%02d.sql".format(version)
+        val path = "migrations/${version.toString().padStart(2, '0')}.sql"
         return fileOpener.openResourceFile(path).lines().joinToString("\n")
     }
 }
