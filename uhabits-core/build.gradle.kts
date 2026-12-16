@@ -36,12 +36,22 @@ kotlin {
             isStatic = true
             xcf.add(this)
         }
+        compilations.getByName("main") {
+            cinterops.create("sqlite3") {
+                definitionFile.set(file("src/nativeInterop/cinterop/sqlite3.def"))
+            }
+        }
     }
     iosSimulatorArm64 {
         binaries.framework {
             baseName = "LoopCore"
             isStatic = true
             xcf.add(this)
+        }
+        compilations.getByName("main") {
+            cinterops.create("sqlite3") {
+                definitionFile.set(file("src/nativeInterop/cinterop/sqlite3.def"))
+            }
         }
     }
 
@@ -150,4 +160,27 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile> {
 
 tasks.withType<ProcessResources> {
     duplicatesStrategy = DuplicatesStrategy.INCLUDE
+}
+
+// T12 still owns canvas, image, and date-formatter actuals. These 18 tests
+// (CanvasTest 1, LocalDateFormatterTest 5, BarChartTest 4, HistoryChartTest 8)
+// stay out of iosSimulatorArm64Test until that work lands. Every other
+// commonTest is expected to run.
+val iosTestsDeferredToCanvas = listOf(
+    "org.isoron.platform.gui.CanvasTest",
+    "org.isoron.platform.time.LocalDateFormatterTest",
+    "org.isoron.uhabits.core.ui.views.BarChartTest",
+    "org.isoron.uhabits.core.ui.views.HistoryChartTest"
+)
+
+tasks.withType<org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest>().configureEach {
+    if (name != "iosSimulatorArm64Test") return@configureEach
+    // simctl spawn only forwards variables prefixed with SIMCTL_CHILD_.
+    val assets = file("assets").absolutePath
+    environment("UHABITS_ASSETS", assets)
+    environment("SIMCTL_CHILD_UHABITS_ASSETS", assets)
+    iosTestsDeferredToCanvas.forEach { className ->
+        filter.excludeTestsMatching(className)
+        filter.excludeTestsMatching("$className.*")
+    }
 }

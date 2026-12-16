@@ -19,6 +19,9 @@ concurrency:
 
 jobs:
   simulator-build:
+    # up/ios-database is the core-test branch. It already requests the one
+    # macos-15 runner from fork-core-macos; a second request gets dropped.
+    if: github.ref_name != 'up/ios-database'
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4

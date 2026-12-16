@@ -33,6 +33,18 @@ def main() -> int:
             failures += int(suite.attrib.get("failures", 0))
             errors += int(suite.attrib.get("errors", 0))
             skipped += int(suite.attrib.get("skipped", 0))
+            for case in suite.findall("testcase"):
+                for child in list(case):
+                    if child.tag not in ("failure", "error"):
+                        continue
+                    name = case.attrib.get("classname", "") + "." + case.attrib.get("name", "")
+                    message = (child.attrib.get("message") or "").strip()
+                    detail = (child.text or "").strip()
+                    print(f"{child.tag}: {name}")
+                    if message:
+                        print(message[:500])
+                    elif detail:
+                        print(detail[:500])
 
     print(
         f"suites={suites} tests={tests} failures={failures} "
