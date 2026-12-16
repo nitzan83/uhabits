@@ -25,9 +25,7 @@ import csqlite.SQLITE_DONE
 import csqlite.SQLITE_NULL
 import csqlite.SQLITE_OK
 import csqlite.SQLITE_ROW
-import csqlite.sqlite3_bind_double
 import csqlite.sqlite3_bind_int
-import csqlite.sqlite3_bind_int64
 import csqlite.sqlite3_bind_null
 import csqlite.sqlite3_busy_timeout
 import csqlite.sqlite3_clear_bindings
@@ -43,6 +41,8 @@ import csqlite.sqlite3_open
 import csqlite.sqlite3_prepare_v2
 import csqlite.sqlite3_reset
 import csqlite.sqlite3_step
+import csqlite.uhabits_sqlite3_bind_double
+import csqlite.uhabits_sqlite3_bind_int64
 import csqlite.uhabits_sqlite3_bind_text
 import kotlinx.cinterop.ByteVar
 import kotlinx.cinterop.CPointer
@@ -77,7 +77,9 @@ class IosDatabase(private val db: CPointer<sqlite3>) : Database {
 
     private fun fail(rc: Int, sql: String): Nothing {
         val message = sqlite3_errmsg(db)?.toKString() ?: "sqlite error $rc"
-        error("sqlite ($rc) $message [$sql]")
+        val text = "sqlite ($rc) $message [$sql]"
+        println(text)
+        error(text)
     }
 }
 
@@ -130,11 +132,16 @@ private class IosPreparedStatement(
     }
 
     override fun bindLong(index: Int, value: Long) {
-        checkBind(sqlite3_bind_int64(stmt, index, value))
+        val hi = (value ushr 32).toInt()
+        val lo = value.toInt()
+        checkBind(uhabits_sqlite3_bind_int64(stmt, index, hi, lo))
     }
 
     override fun bindReal(index: Int, value: Double) {
-        checkBind(sqlite3_bind_double(stmt, index, value))
+        val bits = value.toBits()
+        val hi = (bits ushr 32).toInt()
+        val lo = bits.toInt()
+        checkBind(uhabits_sqlite3_bind_double(stmt, index, hi, lo))
     }
 
     override fun bindText(index: Int, value: String) {
@@ -164,7 +171,9 @@ private class IosPreparedStatement(
 
     private fun fail(rc: Int): Nothing {
         val message = sqlite3_errmsg(db)?.toKString() ?: "sqlite error $rc"
-        error("sqlite ($rc) $message")
+        val text = "sqlite ($rc) $message"
+        println(text)
+        error(text)
     }
 }
 
